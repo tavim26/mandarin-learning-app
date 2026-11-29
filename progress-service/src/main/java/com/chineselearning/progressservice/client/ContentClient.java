@@ -38,7 +38,7 @@ public class ContentClient {
     public ExerciseView getExercise(Long exerciseId)
     {
         ExerciseView exercise = fetch("exercise " + exerciseId, () -> restClient.get()
-                .uri("/api/content/exercises/{id}", exerciseId)
+                .uri("/internal/exercises/{id}", exerciseId)
                 .retrieve()
                 .body(ExerciseView.class));
 
@@ -52,7 +52,7 @@ public class ContentClient {
     public LessonView getLesson(Long lessonId)
     {
         LessonView lesson = fetch("lesson " + lessonId, () -> restClient.get()
-                .uri("/api/content/lessons/{id}", lessonId)
+                .uri("/internal/lessons/{id}", lessonId)
                 .retrieve()
                 .body(LessonView.class));
 
@@ -62,6 +62,8 @@ public class ContentClient {
         }
         return lesson;
     }
+
+
 
     public List<LessonView> getLessonsForUnit(Long unitId)
     {

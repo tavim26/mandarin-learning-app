@@ -36,9 +36,11 @@ public record ExerciseDto(Long id, Long lessonId, String type, String prompt,
 
         if ("ORDERING".equals(type) && contentData.get("words") instanceof List<?> words)
         {
-            List<Object> shuffled = new ArrayList<>(words);
-            Collections.shuffle(shuffled);
-            visible.put("words", shuffled);
+            visible.put("words", shuffled(words));
+        }
+        if ("FILL_BLANK".equals(type) && contentData.get("correctAnswers") instanceof List<?> answers)
+        {
+            visible.put("wordBank", shuffled(answers));
         }
         if ("MATCHING".equals(type) && contentData.get("pairs") instanceof List<?> pairs)
         {
@@ -52,10 +54,16 @@ public record ExerciseDto(Long id, Long lessonId, String type, String prompt,
                     right.add(entry.get("right"));
                 }
             }
-            Collections.shuffle(right);
             visible.put("leftItems", left);
-            visible.put("rightItems", right);
+            visible.put("rightItems", shuffled(right));
         }
         return new ExerciseDto(id, lessonId, type, prompt, difficulty, visible);
+    }
+
+    private static List<Object> shuffled(List<?> items)
+    {
+        List<Object> copy = new ArrayList<>(items);
+        Collections.shuffle(copy);
+        return copy;
     }
 }
