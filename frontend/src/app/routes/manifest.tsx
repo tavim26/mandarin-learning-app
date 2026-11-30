@@ -101,7 +101,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
         path: '/admin/dashboard',
         home: true,
         nav: { label: 'Dashboard', icon: LayoutDashboard },
-        element: <PlaceholderPage title="Dashboard" />,
+        lazy: lazyPage(
+          () => import('@/features/admin-overview/routes/AdminDashboardPage'),
+          (module) => module.AdminDashboardPage,
+        ),
       },
       {
         path: '/admin/users',
@@ -114,7 +117,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/admin/stats',
         nav: { label: 'Statistics', icon: ChartColumn },
-        element: <PlaceholderPage title="Statistics" />,
+        lazy: lazyPage(
+          () => import('@/features/admin-overview/routes/AdminStatsPage'),
+          (module) => module.AdminStatsPage,
+        ),
       },
     ],
   },
