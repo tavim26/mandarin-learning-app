@@ -47,7 +47,24 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/student/lessons',
         nav: { label: 'Lessons', icon: BookOpen },
-        element: <PlaceholderPage title="Lessons" />,
+        lazy: lazyPage(
+          () => import('@/features/lessons/routes/LessonsPage'),
+          (module) => module.LessonsPage,
+        ),
+      },
+      {
+        path: '/student/lessons/units/:unitId',
+        lazy: lazyPage(
+          () => import('@/features/lessons/routes/UnitPage'),
+          (module) => module.UnitPage,
+        ),
+      },
+      {
+        path: '/student/lessons/:lessonId',
+        lazy: lazyPage(
+          () => import('@/features/lessons/routes/LessonPlayerPage'),
+          (module) => module.LessonPlayerPage,
+        ),
       },
       {
         path: '/student/flashcards',
