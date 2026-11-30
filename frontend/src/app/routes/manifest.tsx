@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { BookOpen, ChartColumn, Layers, LayoutDashboard, MessageCircle, ScanText, User, Users } from 'lucide-react';
 import type { RouteObject } from 'react-router';
 import type { Role } from '@/features/auth';
+import { lazyPage } from './lazyPage';
 import { PlaceholderPage } from './PlaceholderPage';
 
 export interface NavMeta {
@@ -47,10 +48,27 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
         nav: { label: 'Lessons', icon: BookOpen },
         element: <PlaceholderPage title="Lessons" />,
       },
-      {
+            {
         path: '/student/flashcards',
         nav: { label: 'Flashcards', icon: Layers },
-        element: <PlaceholderPage title="Flashcards" />,
+        lazy: lazyPage(
+          () => import('@/features/flashcards/routes/FlashcardsPage'),
+          (module) => module.FlashcardsPage,
+        ),
+      },
+      {
+        path: '/student/flashcards/:setId',
+        lazy: lazyPage(
+          () => import('@/features/flashcards/routes/FlashcardSetPage'),
+          (module) => module.FlashcardSetPage,
+        ),
+      },
+      {
+        path: '/student/flashcards/:setId/review',
+        lazy: lazyPage(
+          () => import('@/features/flashcards/routes/ReviewSessionPage'),
+          (module) => module.ReviewSessionPage,
+        ),
       },
       {
         path: '/student/analysis',

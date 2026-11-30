@@ -23,3 +23,11 @@ export function FullPageSpinner() {
     </div>
   );
 }
+
+export function SectionSpinner() {
+  return (
+    <div className="flex justify-center py-16">
+      <Spinner className="size-8" />
+    </div>
+  );
+}
