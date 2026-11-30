@@ -1,9 +1,8 @@
+// src/features/auth/model/schemas.ts
 import { z } from 'zod';
+import { emailSchema, fullNameSchema, passwordSchema } from '@/shared/lib/validation';
 
 // These rules mirror StudentRegisterRequestDto so users get instant feedback.
-
-/** BCrypt ignores everything after 72 bytes, so the backend rejects longer passwords. */
-const MAX_PASSWORD_BYTES = 72;
 
 export const loginSchema = z.object({
   email: z.email('Enter a valid email address.'),
@@ -12,19 +11,9 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(1, 'Full name is required.')
-      .max(100, 'Full name must not exceed 100 characters.'),
-    email: z.email('Enter a valid email address.').max(255, 'Email must not exceed 255 characters.'),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .refine(
-        (value) => new TextEncoder().encode(value).length <= MAX_PASSWORD_BYTES,
-        'Password is too long.',
-      ),
+    fullName: fullNameSchema,
+    email: emailSchema,
+    password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {

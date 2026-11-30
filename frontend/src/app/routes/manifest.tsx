@@ -1,3 +1,4 @@
+// src/app/routes/manifest.tsx
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, ChartColumn, Layers, LayoutDashboard, MessageCircle, ScanText, User, Users } from 'lucide-react';
@@ -48,7 +49,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
         nav: { label: 'Lessons', icon: BookOpen },
         element: <PlaceholderPage title="Lessons" />,
       },
-            {
+      {
         path: '/student/flashcards',
         nav: { label: 'Flashcards', icon: Layers },
         lazy: lazyPage(
@@ -105,7 +106,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/admin/users',
         nav: { label: 'Users', icon: Users },
-        element: <PlaceholderPage title="Users" />,
+        lazy: lazyPage(
+          () => import('@/features/admin-users/routes/AdminUsersPage'),
+          (module) => module.AdminUsersPage,
+        ),
       },
       {
         path: '/admin/stats',

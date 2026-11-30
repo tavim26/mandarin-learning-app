@@ -1,3 +1,5 @@
+// src/shared/components/ConfirmDialog.tsx
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
 import { ErrorAlert } from './ErrorAlert';
@@ -12,9 +14,11 @@ interface ConfirmDialogProps {
   isPending: boolean;
   error?: string;
   onConfirm: () => void;
+  variant?: 'destructive' | 'default';
+  pendingLabel?: string;
 }
 
-/** Confirmation for destructive actions. It cannot be dismissed while the request is running. */
+/** Confirmation for important actions. It cannot be dismissed while the request is running. */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -24,7 +28,11 @@ export function ConfirmDialog({
   isPending,
   error,
   onConfirm,
+  variant = 'destructive',
+  pendingLabel,
 }: ConfirmDialogProps) {
+  const isDestructive = variant === 'destructive';
+
   return (
     <Dialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
       <DialogContent showCloseButton={false}>
@@ -37,8 +45,13 @@ export function ConfirmDialog({
           <Button variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button variant="destructive" disabled={isPending} onClick={onConfirm}>
-            {isPending && <Spinner className="size-4 text-destructive" label="Deleting" />}
+          <Button variant={variant} disabled={isPending} onClick={onConfirm}>
+            {isPending && (
+              <Spinner
+                className={cn('size-4', isDestructive ? 'text-destructive' : 'text-primary-foreground')}
+                label={pendingLabel ?? (isDestructive ? 'Deleting' : 'Saving')}
+              />
+            )}
             {confirmLabel}
           </Button>
         </DialogFooter>
