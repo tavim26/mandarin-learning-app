@@ -1,0 +1,142 @@
+import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { BookOpen, ChartColumn, Layers, LayoutDashboard, MessageCircle, ScanText, User, Users } from 'lucide-react';
+import type { RouteObject } from 'react-router';
+import type { Role } from '@/features/auth';
+import { PlaceholderPage } from './PlaceholderPage';
+
+export interface NavMeta {
+  label: string;
+  icon: LucideIcon;
+}
+
+type RouteContent =
+  | { element: ReactNode; lazy?: never }
+  | { lazy: NonNullable<RouteObject['lazy']>; element?: never };
+
+export type RouteEntry = RouteContent & {
+  path: string;
+  nav?: NavMeta;
+  home?: true;
+};
+
+export interface RouteGroup {
+  roles: readonly Role[];
+  routes: readonly RouteEntry[];
+}
+
+export interface NavItem extends NavMeta {
+  to: string;
+}
+
+const ALL_ROLES: readonly Role[] = ['STUDENT', 'TEACHER', 'ADMIN'];
+
+
+export const ROUTE_GROUPS: readonly RouteGroup[] = [
+  {
+    roles: ['STUDENT'],
+    routes: [
+      {
+        path: '/student/dashboard',
+        home: true,
+        nav: { label: 'Dashboard', icon: LayoutDashboard },
+        element: <PlaceholderPage title="Dashboard" />,
+      },
+      {
+        path: '/student/lessons',
+        nav: { label: 'Lessons', icon: BookOpen },
+        element: <PlaceholderPage title="Lessons" />,
+      },
+      {
+        path: '/student/flashcards',
+        nav: { label: 'Flashcards', icon: Layers },
+        element: <PlaceholderPage title="Flashcards" />,
+      },
+      {
+        path: '/student/analysis',
+        nav: { label: 'Text analysis', icon: ScanText },
+        element: <PlaceholderPage title="Text analysis" />,
+      },
+    ],
+  },
+  {
+    roles: ['TEACHER'],
+    routes: [
+      {
+        path: '/teacher/dashboard',
+        home: true,
+        nav: { label: 'My content', icon: BookOpen },
+        element: <PlaceholderPage title="My content" />,
+      },
+      {
+        path: '/teacher/stats',
+        nav: { label: 'Statistics', icon: ChartColumn },
+        element: <PlaceholderPage title="Statistics" />,
+      },
+    ],
+  },
+  {
+    roles: ['ADMIN'],
+    routes: [
+      {
+        path: '/admin/dashboard',
+        home: true,
+        nav: { label: 'Dashboard', icon: LayoutDashboard },
+        element: <PlaceholderPage title="Dashboard" />,
+      },
+      {
+        path: '/admin/users',
+        nav: { label: 'Users', icon: Users },
+        element: <PlaceholderPage title="Users" />,
+      },
+      {
+        path: '/admin/stats',
+        nav: { label: 'Statistics', icon: ChartColumn },
+        element: <PlaceholderPage title="Statistics" />,
+      },
+    ],
+  },
+  {
+    roles: ['STUDENT', 'ADMIN'],
+    routes: [
+      {
+        path: '/chat',
+        nav: { label: 'AI tutor', icon: MessageCircle },
+        element: <PlaceholderPage title="AI tutor" />,
+      },
+    ],
+  },
+  {
+    roles: ALL_ROLES,
+    routes: [
+      {
+        path: '/profile',
+        nav: { label: 'Profile', icon: User },
+        element: <PlaceholderPage title="Profile" />,
+      },
+    ],
+  },
+];
+
+function routesFor(role: Role): RouteEntry[] {
+  return ROUTE_GROUPS.filter((group) => group.roles.includes(role)).flatMap((group) => [...group.routes]);
+}
+
+export function getNavItems(role: Role): NavItem[] {
+  return routesFor(role).flatMap((route) => (route.nav ? [{ to: route.path, ...route.nav }] : []));
+}
+
+export function getHomePath(role: Role): string {
+  const home = routesFor(role).find((route) => route.home);
+  if (!home) {
+    throw new Error(`No home route declared for role ${role}`);
+  }
+  return home.path;
+}
+
+for (const role of ALL_ROLES) {
+  const homes = routesFor(role).filter((route) => route.home);
+  if (homes.length !== 1) {
+    throw new Error(`Role ${role} must have exactly one home route, found ${homes.length}`);
+  }
+}

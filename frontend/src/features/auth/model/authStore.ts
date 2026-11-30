@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { connectAuth } from '@/shared/api/client';
@@ -10,9 +11,29 @@ interface AuthState {
   signOut: () => void;
 }
 
+const STORAGE_KEY = 'mandarin-auth';
+const STORAGE_VERSION = 2;
 const DEFAULT_SESSION_MS = 24 * 60 * 60 * 1000;
 const MAX_TIMER_DELAY_MS = 2_147_483_647;
 
+/** localStorage is outside our control: validate everything read from it. */
+const sessionSchema: z.ZodType<Session> = z.object({
+  token: z.string().min(1),
+  userId: z.number().int().positive(),
+  role: z.enum(['STUDENT', 'TEACHER', 'ADMIN']),
+  fullName: z.string(),
+  expiresAt: z.number(),
+});
+
+const persistedStateSchema = z.object({ session: sessionSchema.nullable() });
+
+function parsePersistedSession(value: unknown): Session | null {
+  const parsed = persistedStateSchema.safeParse(value);
+  if (!parsed.success || !parsed.data.session) {
+    return null;
+  }
+  return parsed.data.session.expiresAt > Date.now() ? parsed.data.session : null;
+}
 
 function readTokenExpiry(token: string): number | null {
   const payload = token.split('.')[1];
@@ -48,15 +69,18 @@ export const useAuthStore = create<AuthState>()(
       signOut: () => set({ session: null }),
     }),
     {
-      name: 'mandarin-auth',
-      version: 1,
+      name: STORAGE_KEY,
+      version: STORAGE_VERSION,
       partialize: (state) => ({ session: state.session }),
+      // Any older stored shape forces a fresh sign-in instead of crashing the app.
+      migrate: () => ({ session: null }),
+      // Runs on startup and on every cross-tab rehydrate; never trust the stored value.
+      merge: (persisted, current) => ({ ...current, session: parsePersistedSession(persisted) }),
     },
   ),
 );
 
-// Selector hooks: components subscribe only to the slice they read,
-// so they re-render only when that slice changes.
+// Selector hooks: components subscribe only to the slice they read.
 export const useSession = () => useAuthStore((state) => state.session);
 export const useSignOut = () => useAuthStore((state) => state.signOut);
 
@@ -72,7 +96,6 @@ function scheduleExpiry(session: Session | null): void {
     useAuthStore.getState().signOut();
     return;
   }
-
   expiryTimer = setTimeout(
     () => scheduleExpiry(useAuthStore.getState().session),
     Math.min(remaining, MAX_TIMER_DELAY_MS),
@@ -80,7 +103,6 @@ function scheduleExpiry(session: Session | null): void {
 }
 
 let initialized = false;
-
 
 export function initAuthSession(): void {
   if (initialized) {
@@ -90,7 +112,11 @@ export function initAuthSession(): void {
 
   connectAuth({
     getToken: () => useAuthStore.getState().session?.token ?? null,
-    onUnauthorized: () => useAuthStore.getState().signOut(),
+    onUnauthorized: () => {
+      if (useAuthStore.getState().session) {
+        useAuthStore.getState().signOut();
+      }
+    },
   });
 
   useAuthStore.subscribe((state, previous) => {
@@ -99,12 +125,18 @@ export function initAuthSession(): void {
     }
     scheduleExpiry(state.session);
 
-
+    // A different user (or nobody) now owns this tab: drop every cached response.
     if (previous.session !== null && state.session?.userId !== previous.session.userId) {
+      void queryClient.cancelQueries();
       queryClient.clear();
     }
   });
 
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      void useAuthStore.persist.rehydrate();
+    }
+  });
 
   scheduleExpiry(useAuthStore.getState().session);
 }

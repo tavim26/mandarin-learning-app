@@ -1,15 +1,24 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { GuestOnly, RequireAuth, RequireRole } from '@/features/auth';
 import { FullPageSpinner } from '@/shared/components/Spinner';
 import { AppLayout } from './layout/AppLayout';
+import { lazyPage } from './routes/lazyPage';
 import { HomeRedirect } from './routes/HomeRedirect';
+import { ROUTE_GROUPS, type RouteEntry } from './routes/manifest';
 import { NotFoundPage } from './routes/NotFoundPage';
-import { PlaceholderPage } from './routes/PlaceholderPage';
 import { RouteErrorPage } from './routes/RouteErrorPage';
+
+function toRouteObject(entry: RouteEntry): RouteObject {
+  return entry.lazy ? { path: entry.path, lazy: entry.lazy } : { path: entry.path, element: entry.element };
+}
+
+const guardedRoutes: RouteObject[] = ROUTE_GROUPS.map((group) => ({
+  element: <RequireRole allowed={group.roles} />,
+  children: group.routes.map(toRouteObject),
+}));
 
 export const router = createBrowserRouter([
   {
-    // Outermost boundary: errors outside the app shell (e.g. on the login page).
     errorElement: <RouteErrorPage />,
     hydrateFallbackElement: <FullPageSpinner />,
     children: [
@@ -18,11 +27,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'login',
-            lazy: async () => ({ Component: (await import('@/features/auth/routes/LoginPage')).LoginPage }),
+            lazy: lazyPage(() => import('@/features/auth/routes/LoginPage'), (m) => m.LoginPage),
           },
           {
             path: 'register',
-            lazy: async () => ({ Component: (await import('@/features/auth/routes/RegisterPage')).RegisterPage }),
+            lazy: lazyPage(() => import('@/features/auth/routes/RegisterPage'), (m) => m.RegisterPage),
           },
         ],
       },
@@ -33,39 +42,10 @@ export const router = createBrowserRouter([
             element: <AppLayout />,
             children: [
               {
-                // Inner boundary: a crashing page keeps the sidebar and header visible.
                 errorElement: <RouteErrorPage />,
                 children: [
                   { index: true, element: <HomeRedirect /> },
-                  { path: 'profile', element: <PlaceholderPage title="Profile" /> },
-                  {
-                    element: <RequireRole allowed={['STUDENT']} />,
-                    children: [
-                      { path: 'student/dashboard', element: <PlaceholderPage title="Dashboard" /> },
-                      { path: 'lessons', element: <PlaceholderPage title="Lessons" /> },
-                      { path: 'flashcards', element: <PlaceholderPage title="Flashcards" /> },
-                      { path: 'analysis', element: <PlaceholderPage title="Text analysis" /> },
-                    ],
-                  },
-                  {
-                    element: <RequireRole allowed={['STUDENT', 'ADMIN']} />,
-                    children: [{ path: 'chat', element: <PlaceholderPage title="AI tutor" /> }],
-                  },
-                  {
-                    element: <RequireRole allowed={['TEACHER']} />,
-                    children: [
-                      { path: 'teacher/dashboard', element: <PlaceholderPage title="My content" /> },
-                      { path: 'teacher/stats', element: <PlaceholderPage title="Statistics" /> },
-                    ],
-                  },
-                  {
-                    element: <RequireRole allowed={['ADMIN']} />,
-                    children: [
-                      { path: 'admin/dashboard', element: <PlaceholderPage title="Dashboard" /> },
-                      { path: 'admin/users', element: <PlaceholderPage title="Users" /> },
-                      { path: 'admin/stats', element: <PlaceholderPage title="Statistics" /> },
-                    ],
-                  },
+                  ...guardedRoutes,
                   { path: '*', element: <NotFoundPage /> },
                 ],
               },

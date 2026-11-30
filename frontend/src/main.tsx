@@ -1,3 +1,5 @@
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/outfit';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';

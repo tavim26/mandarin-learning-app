@@ -5,8 +5,9 @@ import { useSession } from '@/features/auth';
 import { BrandMark } from '@/shared/components/BrandMark';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
-import { NAV_ITEMS } from './navigation';
 import { UserMenu } from './UserMenu';
+import { getNavItems } from '../routes/manifest';
+
 
 /**
  * The app shell. It is a layout route, so it mounts once and stays mounted while
@@ -21,7 +22,7 @@ export function AppLayout() {
     return null;
   }
 
-  const items = NAV_ITEMS.filter((item) => item.roles.includes(session.role));
+  const items = getNavItems(session.role);
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
