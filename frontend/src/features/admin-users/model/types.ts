@@ -28,6 +28,7 @@ export interface UserSummary {
   fullName: string;
   role: Role;
   banned: boolean;
+  email: string;
 }
 
 /** Mirrors CreateUserRequestDto from user-service. */

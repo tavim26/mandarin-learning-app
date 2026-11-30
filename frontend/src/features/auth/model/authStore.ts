@@ -5,10 +5,15 @@ import { connectAuth } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/queryClient';
 import type { AuthResponse, Session } from './types';
 
+export type SignOutNotice = 'password-changed';
+
 interface AuthState {
   session: Session | null;
+  notice: SignOutNotice | null;
   signIn: (response: AuthResponse) => void;
   signOut: () => void;
+  signOutWithNotice: (notice: SignOutNotice) => void;
+  updateFullName: (fullName: string) => void;
 }
 
 const STORAGE_KEY = 'mandarin-auth';
@@ -63,10 +68,14 @@ function toSession(response: AuthResponse): Session {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+        (set) => ({
       session: null,
-      signIn: (response) => set({ session: toSession(response) }),
-      signOut: () => set({ session: null }),
+      notice: null,
+      signIn: (response) => set({ session: toSession(response), notice: null }),
+      signOut: () => set({ session: null, notice: null }),
+      signOutWithNotice: (notice) => set({ session: null, notice }),
+      updateFullName: (fullName) =>
+        set((state) => (state.session ? { session: { ...state.session, fullName } } : state)),
     }),
     {
       name: STORAGE_KEY,
@@ -83,6 +92,9 @@ export const useAuthStore = create<AuthState>()(
 // Selector hooks: components subscribe only to the slice they read.
 export const useSession = () => useAuthStore((state) => state.session);
 export const useSignOut = () => useAuthStore((state) => state.signOut);
+export const useAuthNotice = () => useAuthStore((state) => state.notice);
+export const useSignOutWithNotice = () => useAuthStore((state) => state.signOutWithNotice);
+export const useUpdateSessionName = () => useAuthStore((state) => state.updateFullName);
 
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 

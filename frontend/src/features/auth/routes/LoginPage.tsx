@@ -10,11 +10,13 @@ import { useLogin } from '../api/useAuthMutations';
 import { AuthCard } from '../components/AuthCard';
 import { readAuthLocationState } from '../model/locationState';
 import { loginSchema, type LoginFormValues } from '../model/schemas';
+import { useAuthNotice } from '../model/authStore';
 
 export function LoginPage() {
   const location = useLocation();
   const { registeredEmail } = readAuthLocationState(location.state);
   const login = useLogin();
+  const notice = useAuthNotice();
 
   const {
     register,
@@ -43,6 +45,11 @@ export function LoginPage() {
       {registeredEmail && !login.isError && (
         <p role="status" className="rounded-lg border border-student/30 bg-student/5 px-3 py-2.5 text-sm text-student">
           Account created. You can sign in now.
+        </p>
+      )}
+      {notice === 'password-changed' && !login.isError && (
+        <p role="status" className="rounded-lg border border-student/30 bg-student/5 px-3 py-2.5 text-sm text-student">
+          Your password was changed. Sign in again with the new password.
         </p>
       )}
       {login.isError && <ErrorAlert message={login.error.message} />}

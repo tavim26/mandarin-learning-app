@@ -140,7 +140,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/profile',
         nav: { label: 'Profile', icon: User },
-        element: <PlaceholderPage title="Profile" />,
+        lazy: lazyPage(
+          () => import('@/features/profile/routes/ProfilePage'),
+          (module) => module.ProfilePage,
+        ),
       },
     ],
   },
