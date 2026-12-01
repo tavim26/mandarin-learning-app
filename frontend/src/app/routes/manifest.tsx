@@ -160,7 +160,17 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/chat',
         nav: { label: 'AI tutor', icon: MessageCircle },
-        element: <PlaceholderPage title="AI tutor" />,
+        lazy: lazyPage(
+          () => import('@/features/chat/routes/ChatPage'),
+          (module) => module.ChatPage,
+        ),
+      },
+      {
+        path: '/chat/:sessionId',
+        lazy: lazyPage(
+          () => import('@/features/chat/routes/ChatPage'),
+          (module) => module.ChatPage,
+        ),
       },
     ],
   },
