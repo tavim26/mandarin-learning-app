@@ -24,6 +24,15 @@ export interface UnitProgress {
   unitCompletionPct: number;
 }
 
+/** Mirrors StudentSummaryDto. A student who never attempted anything gets level 1 and zeros. */
+export interface StudentSummary {
+  studentId: number;
+  xpTotal: number;
+  level: number;
+  completedLessonsCount: number;
+  inProgressLessonsCount: number;
+}
+
 /** Mirrors ExerciseAttemptDto. `score` is 0-100. */
 export interface ExerciseAttempt {
   id: number;

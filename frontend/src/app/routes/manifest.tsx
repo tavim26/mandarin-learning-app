@@ -42,7 +42,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
         path: '/student/dashboard',
         home: true,
         nav: { label: 'Dashboard', icon: LayoutDashboard },
-        element: <PlaceholderPage title="Dashboard" />,
+        lazy: lazyPage(
+          () => import('@/features/student-dashboard/routes/StudentDashboardPage'),
+          (module) => module.StudentDashboardPage,
+        ),
       },
       {
         path: '/student/lessons',

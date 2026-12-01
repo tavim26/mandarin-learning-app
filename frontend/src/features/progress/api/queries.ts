@@ -16,10 +16,26 @@ export function useLessonProgressMap() {
   });
 }
 
+export function useInProgressLessons() {
+  const userId = useSession()?.userId;
+  return useQuery({
+    queryKey: progressKeys.inProgress(userId),
+    queryFn: userId === undefined ? skipToken : () => progressApi.listInProgress(userId),
+  });
+}
+
 export function useUnitProgress(unitId: number) {
   const userId = useSession()?.userId;
   return useQuery({
     queryKey: progressKeys.unit(userId, unitId),
     queryFn: userId === undefined ? skipToken : () => progressApi.getUnitProgress(unitId, userId),
+  });
+}
+
+export function useStudentSummary() {
+  const userId = useSession()?.userId;
+  return useQuery({
+    queryKey: progressKeys.summary(userId),
+    queryFn: userId === undefined ? skipToken : () => progressApi.getSummary(userId),
   });
 }

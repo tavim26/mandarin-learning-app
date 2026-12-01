@@ -1,5 +1,5 @@
 // Public API of the content feature. Other modules import from '@/features/content' only.
-export { useLesson, useLessonMaterials, useUnit, useUnits } from './api/queries';
+export { useLesson, useLessonMaterials, useLessonSummary, useUnit, useUnits } from './api/queries';
 
 export type {
   AnswerOf,
