@@ -94,7 +94,17 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/student/analysis',
         nav: { label: 'Text analysis', icon: ScanText },
-        element: <PlaceholderPage title="Text analysis" />,
+        lazy: lazyPage(
+          () => import('@/features/analysis/routes/AnalysisPage'),
+          (module) => module.AnalysisPage,
+        ),
+      },
+      {
+        path: '/student/analysis/:analysisId',
+        lazy: lazyPage(
+          () => import('@/features/analysis/routes/AnalysisResultPage'),
+          (module) => module.AnalysisResultPage,
+        ),
       },
     ],
   },
