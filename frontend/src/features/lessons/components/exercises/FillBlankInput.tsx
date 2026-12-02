@@ -4,9 +4,9 @@ import { cn } from '@/shared/lib/utils';
 import { ExercisePrompt } from './ExercisePrompt';
 import { TILE_CLASS } from './styles';
 import type { ExerciseInputProps } from './types';
+import { BLANK_PATTERN } from '@/shared/lib/blanks';
 
 
-const BLANK_PATTERN = /_{2,}|＿+|（\s*）|\(\s*\)/;
 
 export function FillBlankInput({ exercise, disabled, onAnswerChange }: ExerciseInputProps<'FILL_BLANK'>) {
   const { wordBank } = exercise.contentData;

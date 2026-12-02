@@ -1,18 +1,11 @@
 import { ExternalLink, FileText } from 'lucide-react';
 import type { LessonMaterial } from '@/features/content';
 import { Button } from '@/shared/ui/button';
+import { safeHttpUrl } from '@/shared/lib/url';
 
-function safeUrl(value: string): string | null {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 function MaterialItem({ material }: { material: LessonMaterial }) {
-  const href = safeUrl(material.url);
+  const href = safeHttpUrl(material.url);
   if (href === null) {
     return null;
   }
