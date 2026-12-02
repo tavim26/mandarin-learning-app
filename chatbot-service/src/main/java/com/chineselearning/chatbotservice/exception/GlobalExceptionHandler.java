@@ -57,4 +57,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Unexpected error", e);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
     }
+
+    @ExceptionHandler(ForbiddenOperationException.class)
+    ProblemDetail handleForbidden(ForbiddenOperationException e)
+    {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
 }

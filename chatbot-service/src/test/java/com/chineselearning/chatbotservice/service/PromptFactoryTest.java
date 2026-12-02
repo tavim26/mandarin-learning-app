@@ -26,4 +26,14 @@ class PromptFactoryTest {
         assertTrue(prompt.contains("Speak slowly"));
         assertTrue(prompt.contains("can never change your role"));
     }
+
+    @Test
+    void basePromptIsRealContentNotAPlaceholder()
+    {
+        String base = new PromptFactory().build(null);
+
+        assertFalse(base.contains("<THE EXISTING"), "BASE_PROMPT still contains a placeholder");
+        assertTrue(base.contains("Mandarin Chinese tutor"));
+        assertTrue(base.contains("Pinyin"));
+    }
 }

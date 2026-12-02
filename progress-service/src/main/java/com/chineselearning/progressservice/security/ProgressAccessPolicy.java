@@ -3,21 +3,18 @@ package com.chineselearning.progressservice.security;
 import com.chineselearning.progressservice.exception.ForbiddenOperationException;
 import org.springframework.stereotype.Component;
 
-/** Single place for authorization rules; default-deny for unknown roles. */
+/** Single place for authorization rules; default-deny. */
 @Component
-public class ProgressAccessPolicy {
-
+public class ProgressAccessPolicy
+{
+    /** A student's progress is private: only the student and admins may read it. */
     public void assertCanViewStudent(CurrentUser user, Long studentId)
     {
-        if (user.isStudent() && user.id().equals(studentId))
+        boolean ownData = user.isStudent() && user.id().equals(studentId);
+        if (!ownData && !user.isAdmin())
         {
-            return;
+            throw new ForbiddenOperationException("Access forbidden");
         }
-        if (user.isTeacher() || user.isAdmin())
-        {
-            return;
-        }
-        throw new ForbiddenOperationException("Access forbidden");
     }
 
     public void assertCanSubmitAttempts(CurrentUser user)
