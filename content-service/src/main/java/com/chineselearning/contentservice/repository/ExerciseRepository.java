@@ -24,4 +24,18 @@ public interface ExerciseRepository extends JpaRepository<ExerciseEntity, Long>
 
         Long getTotal();
     }
+
+    @Query("select u.id as unitId, e.type as exerciseType, count(e) as total "
+            + "from ExerciseEntity e join e.lesson l join l.unit u "
+            + "where u.createdByTeacherId = :teacherId group by u.id, e.type")
+    List<UnitTypeCount> countByTypeForTeacher(@Param("teacherId") Long teacherId);
+
+    interface UnitTypeCount
+    {
+        Long getUnitId();
+
+        String getExerciseType();
+
+        Long getTotal();
+    }
 }
