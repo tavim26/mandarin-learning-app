@@ -12,9 +12,11 @@ import com.chineselearning.flashcardservice.dto.SubmitReviewRequest;
 import com.chineselearning.flashcardservice.dto.TotalDueStatsDto;
 import com.chineselearning.flashcardservice.dto.UpdateFlashcardRequest;
 import com.chineselearning.flashcardservice.dto.UpdateFlashcardSetRequest;
+import com.chineselearning.flashcardservice.security.CurrentUser;
 import com.chineselearning.flashcardservice.service.FlashcardSetService;
 import com.chineselearning.flashcardservice.service.ReviewService;
 import com.chineselearning.flashcardservice.service.StudyStatsService;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -25,7 +27,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,38 +52,38 @@ public class FlashcardController {
     // ---------- sets ----------
 
     @PostMapping("/sets")
-    public ResponseEntity<FlashcardSetDto> createSet(@RequestHeader("X-User-Id") Long userId,
+    public ResponseEntity<FlashcardSetDto> createSet(@Parameter(hidden = true) CurrentUser user,
                                                      @Valid @RequestBody CreateFlashcardSetRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(setService.createSet(userId, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(setService.createSet(user.id(), request));
     }
 
     @GetMapping("/sets/student/{studentId}")
-    public List<FlashcardSetDto> getSetsByStudent(@RequestHeader("X-User-Id") Long userId,
+    public List<FlashcardSetDto> getSetsByStudent(@Parameter(hidden = true) CurrentUser user,
                                                   @PathVariable Long studentId) {
-        return setService.getSetsByStudent(userId, studentId);
+        return setService.getSetsByStudent(user.id(), studentId);
     }
 
     @GetMapping("/sets/{setId}")
-    public FlashcardSetDto getSet(@RequestHeader("X-User-Id") Long userId, @PathVariable Long setId) {
-        return setService.getSet(userId, setId);
+    public FlashcardSetDto getSet(@Parameter(hidden = true) CurrentUser user, @PathVariable Long setId) {
+        return setService.getSet(user.id(), setId);
     }
 
     @PutMapping("/sets/{setId}")
-    public FlashcardSetDto updateSet(@RequestHeader("X-User-Id") Long userId,
+    public FlashcardSetDto updateSet(@Parameter(hidden = true) CurrentUser user,
                                      @PathVariable Long setId,
                                      @Valid @RequestBody UpdateFlashcardSetRequest request) {
-        return setService.updateSet(userId, setId, request);
+        return setService.updateSet(user.id(), setId, request);
     }
 
     @DeleteMapping("/sets/{setId}")
-    public ResponseEntity<Void> deleteSet(@RequestHeader("X-User-Id") Long userId, @PathVariable Long setId) {
-        setService.deleteSet(userId, setId);
+    public ResponseEntity<Void> deleteSet(@Parameter(hidden = true) CurrentUser user, @PathVariable Long setId) {
+        setService.deleteSet(user.id(), setId);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/sets/{setId}/stats")
-    public FlashcardSetStatsDto getSetStats(@RequestHeader("X-User-Id") Long userId, @PathVariable Long setId) {
-        return statsService.getSetStats(userId, setId);
+    public FlashcardSetStatsDto getSetStats(@Parameter(hidden = true) CurrentUser user, @PathVariable Long setId) {
+        return statsService.getSetStats(user.id(), setId);
     }
 
 
@@ -90,31 +91,31 @@ public class FlashcardController {
     // ---------- cards ----------
 
     @PostMapping("/cards")
-    public ResponseEntity<FlashcardDto> createCard(@RequestHeader("X-User-Id") Long userId,
+    public ResponseEntity<FlashcardDto> createCard(@Parameter(hidden = true) CurrentUser user,
                                                    @Valid @RequestBody CreateFlashcardRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(setService.createCard(userId, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(setService.createCard(user.id(), request));
     }
 
     @GetMapping("/sets/{setId}/cards")
-    public List<FlashcardDto> getCardsBySet(@RequestHeader("X-User-Id") Long userId, @PathVariable Long setId) {
-        return setService.getCardsBySet(userId, setId);
+    public List<FlashcardDto> getCardsBySet(@Parameter(hidden = true) CurrentUser user, @PathVariable Long setId) {
+        return setService.getCardsBySet(user.id(), setId);
     }
 
     @GetMapping("/cards/{flashcardId}")
-    public FlashcardDto getCard(@RequestHeader("X-User-Id") Long userId, @PathVariable Long flashcardId) {
-        return setService.getCard(userId, flashcardId);
+    public FlashcardDto getCard(@Parameter(hidden = true) CurrentUser user, @PathVariable Long flashcardId) {
+        return setService.getCard(user.id(), flashcardId);
     }
 
     @PutMapping("/cards/{flashcardId}")
-    public FlashcardDto updateCard(@RequestHeader("X-User-Id") Long userId,
+    public FlashcardDto updateCard(@Parameter(hidden = true) CurrentUser user,
                                    @PathVariable Long flashcardId,
                                    @Valid @RequestBody UpdateFlashcardRequest request) {
-        return setService.updateCard(userId, flashcardId, request);
+        return setService.updateCard(user.id(), flashcardId, request);
     }
 
     @DeleteMapping("/cards/{flashcardId}")
-    public ResponseEntity<Void> deleteCard(@RequestHeader("X-User-Id") Long userId, @PathVariable Long flashcardId) {
-        setService.deleteCard(userId, flashcardId);
+    public ResponseEntity<Void> deleteCard(@Parameter(hidden = true) CurrentUser user, @PathVariable Long flashcardId) {
+        setService.deleteCard(user.id(), flashcardId);
         return ResponseEntity.noContent().build();
     }
 
@@ -123,34 +124,34 @@ public class FlashcardController {
     // ---------- reviews (SM-2) ----------
 
     @PostMapping("/reviews")
-    public ResponseEntity<ReviewResultDto> submitReview(@RequestHeader("X-User-Id") Long userId,
+    public ResponseEntity<ReviewResultDto> submitReview(@Parameter(hidden = true) CurrentUser user,
                                                         @Valid @RequestBody SubmitReviewRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(reviewService.submitReview(userId, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(reviewService.submitReview(user.id(), request));
     }
 
     @GetMapping("/reviews/due/all")
-    public TotalDueStatsDto getTotalDueStats(@RequestHeader("X-User-Id") Long userId) {
-        return statsService.getTotalDueStats(userId);
+    public TotalDueStatsDto getTotalDueStats(@Parameter(hidden = true) CurrentUser user) {
+        return statsService.getTotalDueStats(user.id());
     }
 
     @GetMapping("/reviews/due/{studentId}")
-    public List<FlashcardProgressDto> getDueFlashcards(@RequestHeader("X-User-Id") Long userId,
+    public List<FlashcardProgressDto> getDueFlashcards(@Parameter(hidden = true) CurrentUser user,
                                                        @PathVariable Long studentId,
                                                        @RequestParam Long setId) {
-        return reviewService.getDueFlashcards(userId, studentId, setId);
+        return reviewService.getDueFlashcards(user.id(), studentId, setId);
     }
 
     @GetMapping("/reviews/history/{studentId}/{flashcardId}")
-    public List<FlashcardReviewDto> getReviewHistory(@RequestHeader("X-User-Id") Long userId,
+    public List<FlashcardReviewDto> getReviewHistory(@Parameter(hidden = true) CurrentUser user,
                                                      @PathVariable Long studentId,
                                                      @PathVariable Long flashcardId) {
-        return reviewService.getReviewHistory(userId, studentId, flashcardId);
+        return reviewService.getReviewHistory(user.id(), studentId, flashcardId);
     }
 
     @GetMapping("/reviews/progress/{studentId}/{flashcardId}")
-    public FlashcardProgressDto getProgress(@RequestHeader("X-User-Id") Long userId,
+    public FlashcardProgressDto getProgress(@Parameter(hidden = true) CurrentUser user,
                                             @PathVariable Long studentId,
                                             @PathVariable Long flashcardId) {
-        return reviewService.getProgress(userId, studentId, flashcardId);
+        return reviewService.getProgress(user.id(), studentId, flashcardId);
     }
 }

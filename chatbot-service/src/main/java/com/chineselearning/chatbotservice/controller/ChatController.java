@@ -6,7 +6,9 @@ import com.chineselearning.chatbotservice.dto.CreateSessionRequest;
 import com.chineselearning.chatbotservice.dto.PagedResponse;
 import com.chineselearning.chatbotservice.dto.SendMessageRequest;
 import com.chineselearning.chatbotservice.dto.SendMessageResponse;
+import com.chineselearning.chatbotservice.security.CurrentUser;
 import com.chineselearning.chatbotservice.service.ChatService;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,7 +22,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,69 +41,69 @@ public class ChatController {
 
     @PostMapping("/sessions")
     public ResponseEntity<ChatSessionDto> createSession(
-            @RequestHeader("X-User-Id") Long studentId,
+            @Parameter(hidden = true) CurrentUser user,
             @Valid @RequestBody CreateSessionRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(chatService.createSession(studentId, request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(chatService.createSession(user.id(), request));
     }
 
     @GetMapping("/sessions")
-    public List<ChatSessionDto> getSessions(@RequestHeader("X-User-Id") Long studentId) {
-        return chatService.getSessions(studentId);
+    public List<ChatSessionDto> getSessions(@Parameter(hidden = true) CurrentUser user) {
+        return chatService.getSessions(user.id());
     }
 
     @GetMapping("/sessions/paged")
     public PagedResponse<ChatSessionDto> getSessionsPaged(
-            @RequestHeader("X-User-Id") Long studentId,
+            @Parameter(hidden = true) CurrentUser user,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
-        return chatService.getSessionsPaged(studentId, page, size);
+        return chatService.getSessionsPaged(user.id(), page, size);
     }
 
     @PatchMapping("/sessions/{sessionId}/end")
     public ChatSessionDto endSession(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId) {
-        return chatService.endSession(sessionId, studentId);
+            @Parameter(hidden = true) CurrentUser user) {
+        return chatService.endSession(sessionId, user.id());
     }
 
     @PatchMapping("/sessions/{sessionId}/rename")
     public ChatSessionDto renameSession(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId,
+            @Parameter(hidden = true) CurrentUser user,
             @RequestParam @NotBlank @Size(max = 255) String newTitle) {
-        return chatService.renameSession(sessionId, studentId, newTitle);
+        return chatService.renameSession(sessionId, user.id(), newTitle);
     }
 
     @DeleteMapping("/sessions/{sessionId}")
     public ResponseEntity<Void> deleteSession(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId) {
-        chatService.deleteSession(sessionId, studentId);
+            @Parameter(hidden = true) CurrentUser user) {
+        chatService.deleteSession(sessionId, user.id());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/sessions/{sessionId}/messages")
     public ResponseEntity<SendMessageResponse> sendMessage(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId,
+            @Parameter(hidden = true) CurrentUser user,
             @Valid @RequestBody SendMessageRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(chatService.sendMessage(sessionId, studentId, request.content()));
+                .body(chatService.sendMessage(sessionId, user.id(), request.content()));
     }
 
     @GetMapping("/sessions/{sessionId}/messages")
     public List<ChatMessageDto> getMessages(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId) {
-        return chatService.getMessages(sessionId, studentId);
+            @Parameter(hidden = true) CurrentUser user) {
+        return chatService.getMessages(sessionId, user.id());
     }
 
     @GetMapping("/sessions/{sessionId}/messages/paged")
     public PagedResponse<ChatMessageDto> getMessagesPaged(
             @PathVariable Long sessionId,
-            @RequestHeader("X-User-Id") Long studentId,
+            @Parameter(hidden = true) CurrentUser user,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return chatService.getMessagesPaged(sessionId, studentId, page, size);
+        return chatService.getMessagesPaged(sessionId, user.id(), page, size);
     }
 }

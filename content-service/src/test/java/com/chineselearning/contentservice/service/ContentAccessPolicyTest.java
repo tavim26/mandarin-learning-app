@@ -23,10 +23,10 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ContentAccessPolicyTest
 {
-    private static final CurrentUser ADMIN = new CurrentUser(1L, "ADMIN");
-    private static final CurrentUser OWNER = new CurrentUser(7L, "TEACHER");
-    private static final CurrentUser OTHER_TEACHER = new CurrentUser(8L, "TEACHER");
-    private static final CurrentUser STUDENT = new CurrentUser(9L, "STUDENT");
+    private static final CurrentUser ADMIN = new CurrentUser(1L, CurrentUser.Role.ADMIN);
+    private static final CurrentUser OWNER = new CurrentUser(7L, CurrentUser.Role.TEACHER);
+    private static final CurrentUser OTHER_TEACHER = new CurrentUser(8L, CurrentUser.Role.TEACHER);
+    private static final CurrentUser STUDENT = new CurrentUser(9L, CurrentUser.Role.STUDENT);
 
     @Mock CourseUnitRepository unitRepository;
     @Mock LessonRepository lessonRepository;

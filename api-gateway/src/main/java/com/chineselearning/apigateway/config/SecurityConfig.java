@@ -1,6 +1,5 @@
 package com.chineselearning.apigateway.config;
 
-import com.chineselearning.apigateway.filter.AuthorizationFilter;
 import com.chineselearning.apigateway.filter.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
@@ -23,14 +22,10 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final AuthorizationFilter authorizationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter,
-            AuthorizationFilter authorizationFilter
-    ) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter)
+    {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.authorizationFilter = authorizationFilter;
     }
 
     @Bean
@@ -44,12 +39,9 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
-                        .anyRequest().permitAll()
-                )
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(authorizationFilter, JwtAuthenticationFilter.class);
+                // The gateway only authenticates (JwtAuthenticationFilter). Each service authorizes its own resources.
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
