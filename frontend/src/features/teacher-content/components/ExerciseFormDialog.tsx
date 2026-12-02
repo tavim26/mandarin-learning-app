@@ -1,7 +1,7 @@
 // src/features/teacher-content/components/ExerciseFormDialog.tsx
 import { useId } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, FormProvider, useForm } from 'react-hook-form';
+import { Controller, FormProvider, useForm, useWatch } from 'react-hook-form';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { FormField } from '@/shared/components/FormField';
 import { Spinner } from '@/shared/components/Spinner';
@@ -63,11 +63,10 @@ function ExerciseForm({
     register,
     handleSubmit,
     control,
-    watch,
     formState: { errors },
   } = methods;
 
-  const type = watch('type');
+  const type = useWatch({ control, name: 'type' });
   const meta = EXERCISE_TYPE_META[type];
 
   const onSubmit = (values: ExerciseFormValues) => {

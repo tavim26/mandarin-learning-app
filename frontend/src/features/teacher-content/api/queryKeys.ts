@@ -12,4 +12,5 @@ export const teacherContentKeys = {
   lesson: (userId: UserId, lessonId: number) => [...root(userId), 'lesson', lessonId] as const,
   
   materials: (userId: UserId, lessonId: number) => [...root(userId), 'materials', lessonId] as const,
+  stats: (userId: UserId) => [...root(userId), 'stats'] as const,
 };

@@ -1,7 +1,7 @@
 // src/features/teacher-content/components/MaterialFormDialog.tsx
 import { useId, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ErrorAlert } from '@/shared/components/ErrorAlert';
 import { FormField } from '@/shared/components/FormField';
 import { Meter } from '@/shared/components/Meter';
@@ -49,7 +49,6 @@ function MaterialForm({ lessonId, onDone }: { lessonId: number; onDone: () => vo
     register,
     handleSubmit,
     control,
-    watch,
     getValues,
     setValue,
     formState: { errors },
@@ -58,8 +57,8 @@ function MaterialForm({ lessonId, onDone }: { lessonId: number; onDone: () => vo
     defaultValues: materialDefaults,
   });
 
-  const source = watch('source');
-  const file = watch('file');
+  const source = useWatch({ control, name: 'source' });
+  const file = useWatch({ control, name: 'file' });
   const detectedType = file ? detectMaterialType(file.name) : null;
 
   const onSubmit = (values: MaterialFormValues) => {

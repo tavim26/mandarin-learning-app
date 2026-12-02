@@ -9,6 +9,7 @@ import type {
   LessonRequest,
   MaterialRequest,
   TeacherLesson,
+  TeacherStats,
   UnitRequest,
 } from '../model/types';
 
@@ -69,4 +70,6 @@ export const teacherContentApi = {
     }
     return url.trim();
   },
+
+    getStats: () => apiClient.get<TeacherStats>(`${BASE}/teacher/stats`).then(unwrap),
 };

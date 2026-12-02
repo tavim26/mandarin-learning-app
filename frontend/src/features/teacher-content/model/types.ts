@@ -46,7 +46,6 @@ export interface TeacherLesson extends LessonSummary {
 
 export type MaterialType = 'pdf' | 'word' | 'image' | 'audio' | 'video' | 'link';
 
-/** Body of POST /materials. Mirrors MaterialRequest. */
 export interface MaterialRequest {
   lessonId: number;
   title: string;
@@ -57,3 +56,26 @@ export interface MaterialRequest {
 export type MaterialInput =
   | { kind: 'link'; lessonId: number; title: string; url: string }
   | { kind: 'file'; lessonId: number; title: string; file: File };
+
+
+
+
+export interface UnitStats {
+  unitId: number;
+  title: string;
+  hskLevel: number | null;
+  orderIndex: number | null;
+  lessonCount: number;
+  exerciseCount: number;
+  totalXp: number;
+  exerciseTypes: Partial<Record<ExerciseType, number>>;
+}
+
+export interface TeacherStats {
+  totalUnits: number;
+  totalLessons: number;
+  totalExercises: number;
+  totalXp: number;
+  exerciseTypes: Partial<Record<ExerciseType, number>>;
+  units: UnitStats[];
+}

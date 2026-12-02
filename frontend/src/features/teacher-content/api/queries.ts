@@ -3,6 +3,8 @@ import { skipToken, useQuery } from '@tanstack/react-query';
 import { useSession } from '@/features/auth';
 import { teacherContentKeys } from './queryKeys';
 import { teacherContentApi } from './teacherContentApi';
+import { toLoadable, type Loadable } from '@/shared/api/loadable';
+import type { TeacherStats } from '../model/types';
 
 export function useTeacherUnits() {
   const userId = useSession()?.userId;
@@ -43,4 +45,13 @@ export function useTeacherMaterials(lessonId: number) {
     queryKey: teacherContentKeys.materials(userId, lessonId),
     queryFn: userId === undefined ? skipToken : () => teacherContentApi.listMaterials(lessonId),
   });
+}
+
+export function useTeacherStats(): Loadable<TeacherStats> {
+  const userId = useSession()?.userId;
+  const query = useQuery({
+    queryKey: teacherContentKeys.stats(userId),
+    queryFn: userId === undefined ? skipToken : () => teacherContentApi.getStats(),
+  });
+  return toLoadable(query);
 }

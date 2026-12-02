@@ -12,19 +12,18 @@ function useInvalidation() {
   const queryClient = useQueryClient();
   const userId = useSession()?.userId;
   const invalidate = (queryKey: readonly unknown[]) => queryClient.invalidateQueries({ queryKey });
+  const stats = () => invalidate(teacherContentKeys.stats(userId));
 
   return {
-    units: () => invalidate(teacherContentKeys.units(userId)),
+    units: () => Promise.all([invalidate(teacherContentKeys.units(userId)), stats()]),
     unit: (unitId: number) => invalidate(teacherContentKeys.unit(userId, unitId)),
-    lessons: (unitId: number) => invalidate(teacherContentKeys.lessons(userId, unitId)),
-    lesson: (lessonId: number) => invalidate(teacherContentKeys.lesson(userId, lessonId)),
+    lessons: (unitId: number) => Promise.all([invalidate(teacherContentKeys.lessons(userId, unitId)), stats()]),
+    lesson: (lessonId: number) => Promise.all([invalidate(teacherContentKeys.lesson(userId, lessonId)), stats()]),
     materials: (lessonId: number) => invalidate(teacherContentKeys.materials(userId, lessonId)),
-    /** Drops the cached data of a deleted unit so nothing refetches it (that would be a 404). */
     forgetUnit: (unitId: number) => {
       queryClient.removeQueries({ queryKey: teacherContentKeys.unit(userId, unitId) });
       queryClient.removeQueries({ queryKey: teacherContentKeys.lessons(userId, unitId) });
     },
-    /** Same for a deleted lesson and the materials that went with it. */
     forgetLesson: (lessonId: number) => {
       queryClient.removeQueries({ queryKey: teacherContentKeys.lesson(userId, lessonId) });
       queryClient.removeQueries({ queryKey: teacherContentKeys.materials(userId, lessonId) });

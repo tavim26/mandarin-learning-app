@@ -5,7 +5,6 @@ import { BookOpen, ChartColumn, Layers, LayoutDashboard, MessageCircle, ScanText
 import type { RouteObject } from 'react-router';
 import type { Role } from '@/features/auth';
 import { lazyPage } from './lazyPage';
-import { PlaceholderPage } from './PlaceholderPage';
 
 export interface NavMeta {
   label: string;
@@ -137,7 +136,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       {
         path: '/teacher/stats',
         nav: { label: 'Statistics', icon: ChartColumn },
-        element: <PlaceholderPage title="Statistics" />,
+        lazy: lazyPage(
+          () => import('@/features/teacher-content/routes/TeacherStatsPage'),
+          (module) => module.TeacherStatsPage,
+        ),
       },
     ],
   },
