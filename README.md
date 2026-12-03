@@ -117,7 +117,7 @@ All settings are read from environment variables (see [`.env.example`](.env.exam
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and on pull requests:
 the six Java services build and test in parallel against real PostgreSQL and RabbitMQ service containers,
 followed by the Python tests, the frontend lint and build, and a check that the compose file is valid and
-the Docker images build. Dependabot keeps Maven, npm, pip, Docker and Actions dependencies up to date.
+the Docker images build. 
 
 
 
@@ -133,7 +133,7 @@ mandarin-learning-app/
 ├── chatbot-service/          # Spring Boot
 ├── text-analysis-service/    # FastAPI
 ├── frontend/                 # React + Vite
-├── .github/                  # CI workflow and Dependabot
+├── .github/                  # CI workflow
 ├── docker-compose.yml
 └── .env.example
 ```
