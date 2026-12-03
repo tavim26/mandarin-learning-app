@@ -13,6 +13,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.chineselearning.userservice.messaging.StudentNicknameChangedEvent;
+import com.chineselearning.userservice.messaging.UserDeletedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 import java.util.List;
 
 @Service
@@ -23,14 +27,16 @@ public class UserService
     private final StudentRepository studentRepository;
     private final TeacherRepository teacherRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher events;
 
-    public UserService(CredentialRepository credentialRepository, UserRepository userRepository, StudentRepository studentRepository, TeacherRepository teacherRepository, PasswordEncoder passwordEncoder)
+    public UserService(CredentialRepository credentialRepository, UserRepository userRepository, StudentRepository studentRepository, TeacherRepository teacherRepository, PasswordEncoder passwordEncoder, ApplicationEventPublisher events)
     {
         this.credentialRepository = credentialRepository;
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.teacherRepository = teacherRepository;
         this.passwordEncoder = passwordEncoder;
+        this.events = events;
     }
 
     // ===== Account creation =====
@@ -104,6 +110,7 @@ public class UserService
         CredentialEntity credential = findCredential(id);
         requireNotAdmin(credential, "Admin accounts cannot be deleted");
         credentialRepository.delete(credential);
+        events.publishEvent(new UserDeletedEvent(id));
     }
 
 
@@ -151,6 +158,7 @@ public class UserService
         }
 
         student.setNickname(nickname);
+        events.publishEvent(new StudentNicknameChangedEvent(userId, nickname));
         return StudentDto.from(student);
     }
 

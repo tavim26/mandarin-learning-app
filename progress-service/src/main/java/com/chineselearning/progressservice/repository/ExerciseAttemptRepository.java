@@ -2,6 +2,7 @@ package com.chineselearning.progressservice.repository;
 
 import com.chineselearning.progressservice.entity.ExerciseAttempt;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -23,4 +24,8 @@ public interface ExerciseAttemptRepository extends JpaRepository<ExerciseAttempt
             """)
     long countDistinctCorrectExercises(@Param("studentId") Long studentId,
                                        @Param("exerciseIds") Collection<Long> exerciseIds);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from ExerciseAttempt a where a.studentId = :studentId")
+    int deleteAllByStudentId(@Param("studentId") Long studentId);
 }

@@ -1,8 +1,8 @@
 # app/repositories/analysis_repository.py
 from typing import Literal
 
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import delete, func, select
 
 from app.models.analysis import AnalysisToken, TextAnalysis
 
@@ -85,3 +85,7 @@ class AnalysisRepository:
             .group_by(TextAnalysis.source_type)
         )
         return {source_type: count for source_type, count in self._session.execute(statement)}
+
+    def delete_all_for_student(self, student_id: int) -> int:
+        result = self._session.execute(delete(TextAnalysis).where(TextAnalysis.student_id == student_id))
+        return int(result.rowcount or 0)

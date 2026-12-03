@@ -19,4 +19,8 @@ public interface FlashcardReviewRepository extends JpaRepository<FlashcardReview
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from FlashcardReview r where r.flashcard.id = :flashcardId")
     void deleteAllByFlashcardId(@Param("flashcardId") Long flashcardId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from FlashcardReview r where r.studentId = :studentId")
+    int deleteAllByStudentId(@Param("studentId") Long studentId);
 }

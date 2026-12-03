@@ -28,6 +28,11 @@ class Settings:
     analysis_requests_per_minute: int = 10
     preview_requests_per_minute: int = 60
 
+    rabbitmq_host: str | None = None
+    rabbitmq_port: int = 5672
+    rabbitmq_user: str = "guest"
+    rabbitmq_password: str = "guest"
+
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "Settings":
         return cls(
@@ -48,6 +53,10 @@ class Settings:
             preview_requests_per_minute=int(
                 env.get("PREVIEW_REQUESTS_PER_MINUTE", cls.preview_requests_per_minute)
             ),
+            rabbitmq_host=env.get("RABBITMQ_HOST") or None,
+            rabbitmq_port=int(env.get("RABBITMQ_PORT", cls.rabbitmq_port)),
+            rabbitmq_user=env.get("RABBITMQ_USER", cls.rabbitmq_user),
+            rabbitmq_password=env.get("RABBITMQ_PASSWORD", cls.rabbitmq_password),
         )
 
 

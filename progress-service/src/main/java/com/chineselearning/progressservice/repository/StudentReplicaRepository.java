@@ -27,4 +27,16 @@ public interface StudentReplicaRepository extends JpaRepository<StudentReplica, 
     Optional<StudentReplica> findByIdForUpdate(@Param("studentId") Long studentId);
 
     List<StudentReplica> findTop10ByOrderByXpTotalDescStudentIdAsc();
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO students_replica (student_id, xp_total, level, nickname)
+            VALUES (:studentId, 0, 1, :nickname)
+            ON CONFLICT (student_id) DO UPDATE SET nickname = EXCLUDED.nickname
+            """, nativeQuery = true)
+    void upsertNickname(@Param("studentId") Long studentId, @Param("nickname") String nickname);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from StudentReplica r where r.studentId = :studentId")
+    int deleteByStudentId(@Param("studentId") Long studentId);
 }

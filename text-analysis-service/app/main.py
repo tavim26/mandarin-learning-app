@@ -18,6 +18,7 @@ from app.services.nlp import NlpProcessor, SpacySegmenter
 from app.services.ocr import OcrReader
 from app.services.rate_limiter import SlidingWindowRateLimiter
 from app.services.translation import GoogleTranslateClient
+from app.messaging.user_events import UserEventsConsumer
 
 logger = logging.getLogger(__name__)
 
@@ -58,9 +59,22 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.container = build_container(settings)
+        container = build_container(settings)
+        app.state.container = container
+
+        consumer: UserEventsConsumer | None = None
+        if settings.rabbitmq_host:
+            consumer = UserEventsConsumer(settings, container.session_factory)
+            consumer.start()
+        else:
+            logger.warning("RABBITMQ_HOST is not set: the user events consumer is disabled")
+
         logger.info("Text analysis service started")
-        yield
+        try:
+            yield
+        finally:
+            if consumer is not None:
+                consumer.stop()
 
     app = FastAPI(title="Text Analysis Service", lifespan=lifespan)
     app.add_middleware(

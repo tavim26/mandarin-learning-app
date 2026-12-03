@@ -33,4 +33,8 @@ public interface FlashcardRepository extends JpaRepository<Flashcard, Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from Flashcard c where c.set.id = :setId")
     void deleteAllBySetId(@Param("setId") Long setId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from Flashcard c where c.set.id in (select s.id from FlashcardSet s where s.studentId = :studentId)")
+    int deleteAllByOwnerId(@Param("studentId") Long studentId);
 }

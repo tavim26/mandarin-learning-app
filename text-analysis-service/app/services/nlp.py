@@ -4,8 +4,6 @@ from typing import Callable, Iterable, Protocol
 
 from app.services.hsk import HskVocabulary
 
-# Universal Dependencies POS tags -> labels shown to students.
-# https://universaldependencies.org/u/pos/
 POS_LABELS: dict[str, str] = {
     "NOUN": "noun",
     "VERB": "verb",

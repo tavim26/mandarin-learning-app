@@ -51,4 +51,8 @@ public interface FlashcardProgressRepository extends JpaRepository<FlashcardProg
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from FlashcardProgress p where p.flashcard.id = :flashcardId")
     void deleteAllByFlashcardId(@Param("flashcardId") Long flashcardId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("delete from FlashcardProgress p where p.studentId = :studentId")
+    int deleteAllByStudentId(@Param("studentId") Long studentId);
 }

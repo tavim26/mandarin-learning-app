@@ -23,6 +23,9 @@ public class StudentReplica {
     @Column(name = "level", nullable = false)
     private Integer level;
 
+    @Column(name = "nickname", length = 50)
+    private String nickname;
+
     protected StudentReplica() {
     }
 
@@ -50,5 +53,9 @@ public class StudentReplica {
 
     public Integer getLevel() {
         return level;
+    }
+
+    public String getNickname() {
+        return nickname;
     }
 }
