@@ -22,8 +22,8 @@ def test_tokens_are_enriched_and_numbered_without_gaps():
 
     assert [t.hanzi for t in tokens] == ["你好", "，", "龘"]
     assert [t.position_index for t in tokens] == [0, 1, 2]
-    assert tokens[0] == WordToken("你好", "py(你好)", 1, 0, "interjectie")
-    assert tokens[1].pos == "punctuatie"
+    assert tokens[0] == WordToken("你好", "py(你好)", 1, 0, "interjection")
+    assert tokens[1].pos == "punctuation"
     assert tokens[2].hsk_level is None
 
 
