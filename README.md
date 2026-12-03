@@ -1,11 +1,14 @@
 # Mandarin Learning App
 
+![CI](https://github.com/tavim26/mandarin-learning-app/actions/workflows/ci.yml/badge.svg)
+
 A web platform for learning Mandarin Chinese, built as my Bachelor's thesis in Computer Engineering.
 Teachers create structured courses with interactive exercises, while students learn through lessons,
 spaced-repetition flashcards, text analysis and an AI conversation tutor.
 
 The system follows a **microservice architecture**: six backend services behind an API gateway,
-each with its own database, plus a React single-page application.
+each with its own database, connected by REST and by asynchronous events over RabbitMQ,
+plus a React single-page application.
 
 ## Features
 
@@ -26,43 +29,42 @@ each with its own database, plus a React single-page application.
 - User management: create, edit, ban and delete accounts
 - Platform-wide statistics
 
-## Architecture
 
-```mermaid
-flowchart LR
-    B[Browser] --> F["Frontend<br/>React · Nginx"]
-    B -->|REST + JWT| G["API Gateway<br/>authentication · authorization"]
-    G --> U[user-service]
-    G --> C[content-service]
-    G --> P[progress-service]
-    G --> FC[flashcard-service]
-    G --> CH[chatbot-service]
-    G --> A[text-analysis-service]
-    P -->|REST| C
-    CH --> GM[(Google Gemini)]
-    A --> GT[(Google Translate)]
-```
 
 | Service | Responsibility | Stack |
 |---|---|---|
-| `api-gateway` | Single entry point; validates JWTs and enforces role-based access | Spring Cloud Gateway |
-| `user-service` | Registration, login, user profiles, JWT issuing | Spring Boot |
+| `api-gateway` | Single entry point; validates JWTs and forwards the caller's identity | Spring Cloud Gateway |
+| `user-service` | Registration, login, user profiles, JWT issuing, publishes user events | Spring Boot |
 | `content-service` | Units, lessons, materials, exercises, file uploads | Spring Boot |
-| `progress-service` | Exercise evaluation, XP, lesson and unit progress | Spring Boot |
+| `progress-service` | Exercise evaluation, XP, lesson and unit progress, leaderboard | Spring Boot |
 | `flashcard-service` | Flashcard sets and SM-2 review scheduling | Spring Boot |
 | `chatbot-service` | AI tutor conversations | Spring Boot · Gemini API |
 | `text-analysis-service` | OCR, Chinese NLP, HSK levels, translation | FastAPI · EasyOCR · spaCy |
 | `frontend` | Web interface for all three roles | React · TypeScript |
 
-Each backend service owns a separate **PostgreSQL** database. Services follow a layered design
-(controller → service → DAO), with domain models kept separate from persistence entities.
+Each backend service owns a separate **PostgreSQL** database and never reads another service's tables.
+The backend services follow a layered design: controller → service → repository.
+
+### Security model
+
+- **Authentication at the gateway.** The gateway verifies the JWT signature and expiry, then asks
+  `user-service` whether the token is still valid. Each token carries a version number, so changing a
+  password or banning an account revokes existing tokens immediately (the check is cached for a few seconds).
+- **Identity propagation.** The gateway removes any `X-User-*` headers sent by the client and sets
+  `X-User-Id`, `X-User-Role` and `X-User-Email` itself.
+- **Authorization inside every service.** Each service decides what the caller may do with its own
+  resources (role and ownership checks) and denies by default. A service therefore stays safe even if
+  it is reached directly inside the Docker network.
+- Passwords are hashed with BCrypt. Role-based access control uses `STUDENT`, `TEACHER` and `ADMIN`.
+
+
 
 ## Tech Stack
 
-- **Backend:** Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Spring Cloud Gateway, JWT
-- **NLP service:** Python, FastAPI, SQLAlchemy, EasyOCR, spaCy (`zh_core_web_md`), pypinyin
+- **Backend:** Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Spring Cloud Gateway, Spring AMQP, JWT
+- **NLP service:** Python, FastAPI, SQLAlchemy, pika, EasyOCR, spaCy (`zh_core_web_md`), pypinyin
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, shadcn/ui, Zustand, React Hook Form + Zod, Recharts
-- **Infrastructure:** PostgreSQL 16, Docker Compose, Nginx
+- **Infrastructure:** PostgreSQL 16, RabbitMQ, Docker Compose, Nginx, GitHub Actions
 
 ## Getting Started
 
@@ -88,6 +90,7 @@ The first build takes several minutes. The OCR model is downloaded on the first 
 |---|---|
 | http://localhost | Web application |
 | http://localhost:8080 | API gateway |
+| http://localhost:15672 | RabbitMQ management UI (this machine only; log in with `RABBITMQ_USER` / `RABBITMQ_PASSWORD`) |
 
 An administrator account is created on first startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 Students and teachers can register from the web interface.
@@ -101,8 +104,22 @@ All settings are read from environment variables (see [`.env.example`](.env.exam
 | `POSTGRES_PASSWORD` | Password for all PostgreSQL databases |
 | `JWT_SECRET` | Base64 key for signing tokens (`openssl rand -base64 32`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Initial administrator account |
+| `RABBITMQ_USER`, `RABBITMQ_PASSWORD` | RabbitMQ credentials shared by all services |
 | `GEMINI_API_KEY` | AI tutor (optional) |
 | `GOOGLE_TRANSLATE_API_KEY` | Word translations in text analysis (optional) |
+
+## Testing and CI
+
+- **Java services:** JUnit 5 and Mockito unit tests, plus a `@SpringBootTest` context test per service.
+- **text-analysis-service:** `pytest` unit tests.
+- **Frontend:** ESLint and a TypeScript production build.
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs on every push to `main` and on pull requests:
+the six Java services build and test in parallel against real PostgreSQL and RabbitMQ service containers,
+followed by the Python tests, the frontend lint and build, and a check that the compose file is valid and
+the Docker images build. Dependabot keeps Maven, npm, pip, Docker and Actions dependencies up to date.
+
+
 
 ## Project Structure
 
@@ -116,6 +133,7 @@ mandarin-learning-app/
 ├── chatbot-service/          # Spring Boot
 ├── text-analysis-service/    # FastAPI
 ├── frontend/                 # React + Vite
+├── .github/                  # CI workflow and Dependabot
 ├── docker-compose.yml
 └── .env.example
 ```
