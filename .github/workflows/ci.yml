@@ -84,9 +84,7 @@ jobs:
           cache-dependency-path: ${{ matrix.service }}/pom.xml
 
       - name: Build and test
-        run: |
-          chmod +x mvnw
-          ./mvnw -B -ntp verify
+        run: mvn -B -ntp verify
 
       - name: Upload test reports
         if: failure()

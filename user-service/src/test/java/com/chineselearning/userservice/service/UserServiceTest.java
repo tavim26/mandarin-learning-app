@@ -13,6 +13,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.chineselearning.userservice.messaging.StudentNicknameChangedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import static org.mockito.Mockito.verify;
+
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +29,7 @@ class UserServiceTest
     @Mock CredentialRepository credentialRepository;
     @Mock StudentRepository studentRepository;
     @Mock PasswordEncoder passwordEncoder;
+    @Mock ApplicationEventPublisher events;
 
     @InjectMocks UserService userService;
 
@@ -55,6 +60,8 @@ class UserServiceTest
         when(studentRepository.existsByNicknameAndUserIdNot("ana", 5L)).thenReturn(false);
 
         assertEquals("ana", userService.updateStudentNickname(5L, " ana ").nickname());
+
+        verify(events).publishEvent(new StudentNicknameChangedEvent(5L, "ana"));
     }
 
     @Test
